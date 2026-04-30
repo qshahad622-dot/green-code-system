@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Government System</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- إضافة خط Cairo الاحترافي للغة العربية -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ===== VARIABLES & GLOBAL ===== */
+:root {
+    --primary: #10b981; /* Emerald Green */
+    --primary-dark: #059669;
+    --bg-dark: #020617;
+    --bg-card: rgba(30, 41, 59, 0.5);
+    --border-glass: rgba(255, 255, 255, 0.05);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: 'Cairo', system-ui, sans-serif;
+}
+
+body {
+    margin: 0;
+    /* خلفية متدرجة حديثة */
+    background: radial-gradient(circle at top right, #1e293b, var(--bg-dark), #0f172a);
+    background-attachment: fixed;
+    color: var(--text-main);
+    overflow-x: hidden;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+    position: fixed;
+    right: 0;
+    top: 0;
+    width: 260px;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(20px);
+    border-left: 1px solid var(--border-glass);
+    padding: 24px 16px;
+    box-shadow: -5px 0 30px rgba(0, 0, 0, 0.5);
+    z-index: 100;
+}
+
+.sidebar div {
+    padding: 14px 18px;
+    margin: 12px 0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--text-muted);
+    border: 1px solid transparent;
+}
+
+.sidebar div:first-child {
+    color: #fff;
+    font-size: 22px;
+    font-weight: 800;
+    text-align: center;
+    border-bottom: 1px solid var(--border-glass);
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    cursor: default;
+    background: transparent;
+}
+
+.sidebar div:not(:first-child):hover {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--primary);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    transform: translateX(-5px);
+}
+
+/* ===== MAIN ===== */
+.main {
+    margin-right: 260px;
+    padding: 40px;
+    max-width: 1400px;
+}
+
+/* ===== SECTIONS & ANIMATIONS ===== */
+.section { display: none; }
+.active {
+    display: block;
+    animation: fadeSlideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes fadeSlideUp {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== CARD ===== */
+.card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    padding: 24px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    border: 1px solid var(--border-glass);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.card h2 { margin-top: 0; color: #fff; font-weight: 800; }
+.card h3 { margin-top: 0; color: var(--primary); font-weight: 700; border-bottom: 1px solid var(--border-glass); padding-bottom: 10px;}
+.card p { color: var(--text-muted); font-size: 15px; }
+
+.grid {
+    display: grid;
+    /* جعل الشبكة متجاوبة وذكية */
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 24px;
+}
+
+/* ===== INPUT ===== */
+input, textarea {
+    width: 100%;
+    padding: 16px;
+    margin: 10px 0;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    background: rgba(11, 18, 32, 0.6);
+    color: white;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+textarea { resize: vertical; min-height: 100px; }
+
+input:focus, textarea:focus {
+    border-color: var(--primary);
+    background: rgba(11, 18, 32, 0.9);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+}
+
+/* ===== BUTTONS ===== */
+button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(16, 185, 129, 0.4);
+    filter: brightness(1.1);
+}
+
+button:active {
+    transform: scale(0.98) translateY(0);
+}
+
+/* ===== STATS ===== */
+.stats {
+    display: flex;
+    gap: 20px;
+}
+
+.box {
+    flex: 1;
+    background: rgba(11, 18, 32, 0.5);
+    padding: 24px 15px;
+    border-radius: 16px;
+    text-align: center;
+    border: 1px solid var(--border-glass);
+    transition: all 0.3s ease;
+    font-size: 24px;
+}
+
+.box:hover {
+    background: rgba(30, 41, 59, 0.8);
+    transform: translateY(-5px);
+    border-color: var(--primary);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+.box span {
+    display: block;
+    margin-top: 10px;
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(to bottom, #ffffff, #a7f3d0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+#result, #pdfResult {
+    padding: 15px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    line-height: 1.8;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+<div>🇮🇶 Green Code</div>
+
+<div onclick="toggleMenu()">📂 القائمة الرئيسية</div>
+
+<div id="menuItems">
+
+<div onclick="show('home')">🏠 الإدخال والتحليل</div>
+<div onclick="show('dashboard')">📊 لوحة البيانات</div>
+<div onclick="show('reports')">📄 التقارير الرسمية</div>
+<div onclick="show('pdf')">📁 رفع وتحليل PDF</div>
+
+</div>
+
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- HOME -->
+<div id="home" class="section active">
+
+<div class="card">
+<h2>🇮🇶 نظام تحليل البيانات </h2>
+<p>نظام تحليل مركزي ذكي لمعالجة البيانات وتصنيف المشاكل بدقة عالية</p>
+</div>
+
+<div class="card">
+
+<input id="type" placeholder="نوع المشكلة (مثال: خدمي، صحي...)">
+<input id="location" placeholder="الموقع / المحافظة">
+<textarea id="description" placeholder="يرجى كتابة وصف دقيق للمشكلة هنا..."></textarea>
+
+<button onclick="analyze()">🚀 بدء تحليل البيانات</button>
+
+</div>
+
+<div class="card stats">
+
+<div class="box">📌<br><span id="cases">0</span></div>
+<div class="box">⚠️<br><span id="severity">0%</span></div>
+<div class="box">🧠<br><span id="ai">AI</span></div>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+<h3>📄 التقرير المبدئي</h3>
+<div id="result">بانتظار إدخال البيانات للتحليل...</div>
+</div>
+
+<div class="card">
+<h3>📊 مؤشر الخطورة والحلول</h3>
+<canvas id="chart"></canvas>
+</div>
+
+</div>
+
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section">
+
+<div class="card">
+<h2>📊 لوحة البيانات المتقدمة</h2>
+<p>تحليل بصري متقدم يعتمد على نتائج آخر استعلام تمت معالجته</p>
+</div>
+
+<div class="grid">
+
+<div class="card"><canvas id="bar"></canvas></div>
+<div class="card"><canvas id="line"></canvas></div>
+<div class="card"><canvas id="pie"></canvas></div>
+<div class="card"><canvas id="radar"></canvas></div>
+
+</div>
+
+</div>
+
+<!-- REPORTS -->
+<div id="reports" class="section">
+<div class="card">
+<h2>📄 تقرير مفصل</h2>
+<div id="reportText" style="margin-bottom: 20px; color:#cbd5e1; line-height:1.8;">لا توجد تقارير حالية. قم بإجراء تحليل أولاً.</div>
+<button onclick="window.print()">🖨️ طباعة التقرير الرسمي</button>
+</div>
+</div>
+
+<!-- PDF -->
+<div id="pdf" class="section">
+<div class="card">
+<h2>📁 تحليل المستندات (PDF)</h2>
+<p>قم برفع المستندات ليتم تحليلها واستخراج التوصيات عبر الذكاء الاصطناعي</p>
+<input type="file" id="pdfFile" style="padding: 10px; background: transparent; border: 1px dashed var(--primary);">
+<button onclick="uploadPDF()">📁 رفع وبدء التحليل</button>
+<div id="pdfResult" style="margin-top: 20px;"></div>
+</div>
+</div>
+
+</div>
+
+<script>
+
+let lastAnalysis=null;
+let bar,line,pie,radar,mainChart;
+
+/* MENU */
+function toggleMenu(){
+let m=document.getElementById("menuItems");
+m.style.display=(m.style.display==="block")?"none":"block";
+}
+
+/* NAV */
+function show(id){
+
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+
+if(id==="dashboard") renderDashboard();
+
+}
+
+/* DASHBOARD */
+function renderDashboard(){
+
+// إعدادات ألوان الرسوم البيانية لتتماشى مع التصميم المظلم
+Chart.defaults.color = '#94a3b8';
+Chart.defaults.scale.grid.color = 'rgba(255,255,255,0.05)';
+
+let s=50,sol=50;
+
+if(lastAnalysis){
+s=lastAnalysis.chart.severity;
+sol=lastAnalysis.chart.solution;
+}
+
+if(bar)bar.destroy();
+if(line)line.destroy();
+if(pie)pie.destroy();
+if(radar)radar.destroy();
+
+/* BAR */
+bar=new Chart(document.getElementById("bar"),{
+type:"bar",
+data:{
+labels:["خطر","حل","تقييم"],
+datasets:[{
+label: "المؤشرات",
+data:[s,sol,s/2],
+backgroundColor:["#ef4444","#10b981","#3b82f6"],
+borderRadius: 6
+}]
+}
+});
+
+/* LINE */
+line=new Chart(document.getElementById("line"),{
+type:"line",
+data:{
+labels:["المرحلة 1","المرحلة 2","المرحلة 3"],
+datasets:[{
+label: "مسار التطور",
+data:[20,s,sol],
+borderColor:"#10b981",
+tension: 0.4,
+borderWidth: 3,
+fill: true,
+backgroundColor: 'rgba(16, 185, 129, 0.1)'
+}]
+}
+});
+
+/* PIE */
+pie=new Chart(document.getElementById("pie"),{
+type:"doughnut",
+data:{
+labels:["الخطر","الحل"],
+datasets:[{
+data:[s,100-s],
+backgroundColor:["#ef4444","#10b981"],
+borderWidth: 0,
+hoverOffset: 4
+}]
+}
+});
+
+/* RADAR */
+radar=new Chart(document.getElementById("radar"),{
+type:"radar",
+data:{
+labels:["طرق","تعليم","صحة","أمان","بنية"],
+datasets:[{
+label: "القطاعات",
+data:[s,sol,70,s/2,sol/2],
+borderColor:"#10b981",
+backgroundColor: 'rgba(16, 185, 129, 0.2)',
+borderWidth: 2
+}]
+},
+options: {
+    scales: { r: { angleLines: { color: 'rgba(255,255,255,0.1)' }, grid: { color: 'rgba(255,255,255,0.1)' } } }
+}
+});
+
+}
+
+/* ANALYZE */
+async function analyze(){
+
+// تغيير النص للمحاكاة
+document.getElementById('result').innerText = "جاري التحليل...";
+
+let data={
+type:type.value,
+location:location.value,
+description:description.value
+};
+
+try {
+    let res=await fetch("/analyze",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(data)
+    });
+
+    let r=await res.json();
+
+    lastAnalysis=r;
+
+    result.innerText=r.analysis;
+
+    cases.innerText=r.stats.cases;
+    severity.innerText=r.stats.severity+"%";
+    ai.innerText=r.stats.ai;
+
+    // تمت إزالة ai_result لأنها غير موجودة في الـ HTML لمنع أخطاء الـ JS
+    reportText.innerText=r.analysis;
+
+    if(mainChart)mainChart.destroy();
+
+    mainChart=new Chart(document.getElementById("chart"),{
+    type:"bar",
+    data:{
+    labels:["خطر","حل"],
+    datasets:[{
+    label: "النسبة",
+    data:[r.chart.severity,r.chart.solution],
+    backgroundColor:["#ef4444","#10b981"],
+    borderRadius: 8
+    }]
+    }
+    });
+} catch(e) {
+    result.innerText = "حدث خطأ في الاتصال بالسيرفر. (تأكد من تشغيل الباك-إند)";
+}
+
+}
+
+/* PDF */
+async function uploadPDF(){
+
+let file=document.getElementById("pdfFile").files[0];
+if(!file) {
+    pdfResult.innerText = "يرجى اختيار ملف أولاً";
+    return;
+}
+
+pdfResult.innerText = "جاري رفع وتحليل الملف...";
+
+let form=new FormData();
+form.append("file",file);
+
+try {
+    let res=await fetch("/upload_pdf",{method:"POST",body:form});
+    let r=await res.json();
+
+    lastAnalysis=r;
+    pdfResult.innerText=r.analysis;
+} catch(e) {
+    pdfResult.innerText = "حدث خطأ أثناء الرفع.";
+}
+
+}
+
+</script>
+
+</body>
+</html>
